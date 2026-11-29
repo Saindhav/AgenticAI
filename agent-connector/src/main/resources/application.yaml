@@ -5,23 +5,41 @@ spring:
   application:
     name: agent-connector
   ai:
+    model:
+      embedding: bedrock-titan
     bedrock:
       aws:
         region: ${AWS_REGION:us-east-1}
       converse:
         chat:
           options:
-            model: anthropic.claude-3-5-sonnet-20241022-v2:0
+            model: us.amazon.nova-pro-v1:0
             temperature: 0.1
             max-tokens: 1024
+      titan:
+        embedding:
+          model: amazon.titan-embed-text-v2:0
+          input-type: TEXT
+          dimensions: 1024
+    vectorstore:
+      redis:
+        initialize-schema: true
+        index-name: stylekart-policy-index
+        prefix: "stylekart:policy:vec:"
+        metadata-fields:
+          - name: market
+            type: tag
+          - name: docType
+            type: tag
   data:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      client-type: jedis
 
-ols:
+order:
   base-url: ${OLS_BASE_URL:http://localhost:8089}
-  api-key: ${OLS_API_KEY:local-dev-ols-secret-key}
+  api-key: ${ols.api-key}
 
 management:
   endpoints:
